@@ -1,0 +1,115 @@
+/* ─── Form fields ────────────────────────────────────────────────────── */
+.form-group {
+  margin-bottom: 18px;
+}
+.form-group label {
+  display: block;
+  font-size: .875rem;
+  font-weight: 500;
+  margin-bottom: 6px;
+  color: var(--color-text);
+}
+.form-group input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius);
+  font-size: .95rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  transition: border-color var(--transition), box-shadow var(--transition);
+  outline: none;
+}
+.form-group input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(79,70,229,.15);
+}
+.form-group input.input--error {
+  border-color: var(--color-error);
+}
+.form-group input.input--success {
+  border-color: var(--color-success);
+}
+.field-error {
+  font-size: .8rem;
+  color: var(--color-error);
+  margin-top: 4px;
+}
+.field-hint {
+  font-size: .8rem;
+  color: var(--color-text-muted);
+  margin-top: 4px;
+}
+
+/* ─── Password strength ──────────────────────────────────────────────── */
+.password-strength {
+  margin-top: 8px;
+}
+.strength-bar {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.strength-bar__segment {
+  flex: 1;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--color-border);
+  transition: background .3s;
+}
+.strength-bar__segment--weak   { background: var(--color-error); }
+.strength-bar__segment--fair   { background: var(--color-warning); }
+.strength-bar__segment--strong { background: var(--color-success); }
+.strength-label {
+  font-size: .75rem;
+  color: var(--color-text-muted);
+}
+
+/* ─── OTP boxes ──────────────────────────────────────────────────────── */
+.otp-inputs {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin: 24px 0;
+}
+.otp-inputs input {
+  width: 52px; height: 60px;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius);
+  outline: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+.otp-inputs input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(79,70,229,.15);
+}
+.otp-inputs input.otp--filled {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+}
+
+.resend-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: .875rem;
+  color: var(--color-text-muted);
+  margin-top: 16px;
+}
+.resend-btn {
+  background: none;
+  border: none;
+  color: var(--color-primary);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: .875rem;
+  padding: 0;
+}
+.resend-btn:disabled {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}

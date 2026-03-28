@@ -1,0 +1,120 @@
+/* ─── Reset & Variables ──────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --color-primary: #4f46e5;
+  --color-primary-hover: #4338ca;
+  --color-primary-light: #eef2ff;
+  --color-success: #16a34a;
+  --color-error: #dc2626;
+  --color-warning: #d97706;
+  --color-text: #111827;
+  --color-text-muted: #6b7280;
+  --color-border: #e5e7eb;
+  --color-bg: #f9fafb;
+  --color-surface: #ffffff;
+  --radius: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,.10), 0 1px 2px rgba(0,0,0,.06);
+  --shadow-md: 0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.06);
+  --transition: 160ms ease;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ─── Layout ─────────────────────────────────────────────────────────── */
+#app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+#app-container {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 40px 16px 60px;
+}
+
+.card {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  padding: 36px 32px;
+  width: 100%;
+  max-width: 480px;
+}
+
+.card--wide { max-width: 680px; }
+
+/* ─── Typography ─────────────────────────────────────────────────────── */
+h1 { font-size: 1.5rem; font-weight: 700; margin-bottom: 6px; }
+h2 { font-size: 1.25rem; font-weight: 600; margin-bottom: 4px; }
+p.subtitle { color: var(--color-text-muted); font-size: .9rem; margin-bottom: 24px; }
+
+/* ─── Step progress bar ──────────────────────────────────────────────── */
+.step-bar {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 28px;
+}
+.step-bar__item {
+  flex: 1;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--color-border);
+  transition: background var(--transition);
+}
+.step-bar__item--active { background: var(--color-primary); }
+.step-bar__item--done   { background: var(--color-primary-light); border: 1px solid var(--color-primary); }
+
+/* ─── Buttons ────────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border: none;
+  border-radius: var(--radius);
+  font-size: .95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition), opacity var(--transition);
+  width: 100%;
+  text-decoration: none;
+}
+.btn--primary { background: var(--color-primary); color: #fff; }
+.btn--primary:hover:not(:disabled) { background: var(--color-primary-hover); }
+.btn--secondary { background: transparent; color: var(--color-primary); border: 2px solid var(--color-primary); }
+.btn--secondary:hover:not(:disabled) { background: var(--color-primary-light); }
+.btn--danger { background: var(--color-error); color: #fff; }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+
+/* ─── Spinner ────────────────────────────────────────────────────────── */
+.spinner {
+  display: inline-block;
+  width: 18px; height: 18px;
+  border: 2.5px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ─── Inline alerts ──────────────────────────────────────────────────── */
+.alert {
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  font-size: .875rem;
+  margin-bottom: 16px;
+}
+.alert--error   { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+.alert--success { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+.alert--info    { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
