@@ -21,6 +21,8 @@ export default defineConfig({
         changeOrigin: true,
       },
     },
+    // Serve index.html for all non-asset paths so the SPA router handles /login etc.
+    historyApiFallback: true,
   },
   build: {
     outDir: 'dist/client',

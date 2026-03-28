@@ -6,14 +6,16 @@ import authRoutes from './routes/auth.routes';
 import didRoutes from './routes/did.routes';
 import paymentRoutes from './routes/payment.routes';
 import provisioningRoutes from './routes/provisioning.routes';
+import { handleWebhook } from './controllers/paymentController';
 
 const app = express();
 
 // CORS — only allow the configured frontend origin
 app.use(cors({ origin: env.FRONTEND_URL, credentials: true }));
 
-// Raw body parser for Stripe webhooks (must be before express.json)
-// Webhook route registers its own raw() middleware in payment.routes.ts
+// Stripe webhook MUST be registered before express.json() so it receives the raw body.
+// express.json() would parse and discard the raw bytes needed for signature verification.
+app.post('/api/payment/webhook', express.raw({ type: 'application/json' }), handleWebhook);
 
 app.use(express.json());
 app.use(generalLimiter);

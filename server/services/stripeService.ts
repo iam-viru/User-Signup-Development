@@ -56,7 +56,7 @@ export async function createCheckoutSession(
       did_number: params.didNumber,
       reservation_id: params.reservationId,
     },
-    success_url: `${params.successUrl}?session_id={CHECKOUT_SESSION_ID}`,
+    success_url: `${params.successUrl}&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: params.cancelUrl,
   });
 

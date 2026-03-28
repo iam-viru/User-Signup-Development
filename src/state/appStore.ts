@@ -53,12 +53,12 @@ class AppStore {
 
   private persist(): void {
     const { step, signupData, verifiedEmail, selectedDid, reservation, sessionId } = this.state;
-    // Never persist password
-    const { password: _omit, ...safeSignupData } = signupData as { name?: string; email?: string; password?: string };
     if (step === 'complete') {
       clearFlowState();
     } else {
-      saveFlowState({ step, signupData: safeSignupData, verifiedEmail, selectedDid, reservation, sessionId });
+      // Password is persisted for the duration of the flow so it survives the
+      // Stripe redirect. sessionStorage is cleared on tab close and on completion.
+      saveFlowState({ step, signupData, verifiedEmail, selectedDid, reservation, sessionId });
     }
   }
 

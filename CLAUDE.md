@@ -200,3 +200,4 @@ When generating code:
 * All integrations should be mockable for testing
 
 ---
+   

@@ -49,8 +49,18 @@ export async function createSession(req: Request, res: Response): Promise<void> 
 
 export async function getStatus(req: Request, res: Response): Promise<void> {
   const { sessionId } = req.params;
+
+  // If the webhook already confirmed this session as paid, return immediately
+  // without making another Stripe API call.
+  if (paidSessionStore.has(sessionId)) {
+    res.json({ status: 'paid' });
+    return;
+  }
+
   try {
     const result = await getSessionStatus(sessionId);
+    // Cache confirmed paid sessions so future calls don't hit the Stripe API
+    if (result.status === 'paid') paidSessionStore.mark(sessionId);
     res.json(result);
   } catch (err) {
     console.error('[getStatus]', err);

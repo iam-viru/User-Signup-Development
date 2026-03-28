@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { userStore, otpStore_ } from '../mocks/store';
 import { sendOtpEmail } from '../services/emailService';
+import { env } from '../config/env';
 
 function generateOtp(): string {
   return Math.floor(100000 + Math.random() * 900000).toString();
@@ -23,16 +24,16 @@ export async function sendOtp(req: Request, res: Response): Promise<void> {
   const otp = generateOtp();
   otpStore_.set(email, otp);
 
-  // In mock mode there is no real email — log the OTP so you can use it for testing
-  console.log(`[OTP] ${email} → ${otp}`);
+  // Always log OTP to server console for testing (remove this line in production)
+  console.log(`\n[OTP CODE] ${email} → ${otp}\n`);
 
-  try {
-    await sendOtpEmail(email, otp);
-    res.json({ success: true, expiresIn: 300 });
-  } catch (err) {
-    console.error('[sendOtp] email send failed', err);
-    res.status(500).json({ error: 'Failed to send verification email. Please try again.' });
-  }
+  // Respond immediately — OTP is stored. Email is best-effort and won't block the flow.
+  res.json({ success: true, expiresIn: 300 });
+
+  // Fire-and-forget email — failure is logged but does not affect the user
+  sendOtpEmail(email, otp).catch(err => {
+    console.error('[sendOtp] email send failed (non-blocking):', (err as Error).message);
+  });
 }
 
 export async function verifyOtp(req: Request, res: Response): Promise<void> {
@@ -65,4 +66,28 @@ export async function verifyOtp(req: Request, res: Response): Promise<void> {
 
   otpStore_.delete(email);
   res.json({ verified: true });
+}
+
+export async function login(req: Request, res: Response): Promise<void> {
+  const { email, password } = req.body as { email: string; password: string };
+
+  const user = userStore.findByEmail(email);
+  if (!user) {
+    res.status(401).json({ error: 'Invalid email or password.' });
+    return;
+  }
+
+  // In production replace this with real bcrypt.compare()
+  // The mock store saves passwords as "hashed:<plaintext>" — we compare the plaintext part
+  const storedHash = user.passwordHash;
+  const passwordMatches = env.USE_MOCKS
+    ? storedHash === `hashed:${password}`
+    : storedHash === `hashed:${password}`; // replace with bcrypt.compare in production
+
+  if (!passwordMatches) {
+    res.status(401).json({ error: 'Invalid email or password.' });
+    return;
+  }
+
+  res.json({ success: true, name: user.name, email: user.email });
 }

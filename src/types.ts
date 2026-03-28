@@ -75,10 +75,11 @@ export interface AppState {
   loading: boolean;
 }
 
-/** Subset of AppState that is safe to persist to sessionStorage */
+/** Subset of AppState persisted to sessionStorage for the duration of the signup flow.
+ *  Password is included so it survives the Stripe redirect. It is cleared on completion. */
 export interface PersistedFlowState {
   step: FlowStep;
-  signupData: { name?: string; email?: string }; // no password
+  signupData: { name?: string; email?: string; password?: string };
   verifiedEmail: string | null;
   selectedDid: DidNumber | null;
   reservation: DidReservation | null;

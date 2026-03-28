@@ -6,6 +6,7 @@ import { DidSelector } from './components/DidSelector';
 import { PaymentGateway } from './components/PaymentGateway';
 import { PaymentCallback } from './components/PaymentCallback';
 import { ProvisioningStatus } from './components/ProvisioningStatus';
+import { LoginForm } from './components/LoginForm';
 
 type Mountable = {
   mount(container: HTMLElement, ...args: unknown[]): void;
@@ -39,6 +40,9 @@ function getContainer(): HTMLElement {
 }
 
 function mount(step: FlowStep): void {
+  // 'complete' is rendered in-place by ProvisioningStatus — don't clear the container
+  if (step === 'complete') return;
+
   const guard = GUARDS[step];
   if (guard) {
     const redirect = guard();
@@ -80,26 +84,35 @@ function mount(step: FlowStep): void {
 }
 
 export function initRouter(): void {
+  // Handle /login path
+  if (window.location.pathname === '/login') {
+    const container = getContainer();
+    container.innerHTML = '';
+    currentComponent = new LoginForm();
+    currentComponent.mount(container);
+    return;
+  }
+
+  // Always subscribe to step changes first so navigateTo() works from any component
+  store.subscribe('step', (state) => mount(state.step));
+
   // Handle Stripe redirect callbacks
   const params = new URLSearchParams(window.location.search);
   const paymentResult = params.get('payment') as 'success' | 'cancel' | null;
   const sessionId = params.get('session_id');
 
-  if (paymentResult && sessionId) {
-    // Clean URL without triggering a reload
+  if (paymentResult === 'success' && sessionId) {
     window.history.replaceState({}, '', window.location.pathname);
-    currentComponent?.unmount();
     const container = getContainer();
     container.innerHTML = '';
     const callback = new PaymentCallback();
     currentComponent = callback;
-    callback.mount(container, sessionId, paymentResult);
+    callback.mount(container, sessionId, 'success');
     return;
   }
 
   if (paymentResult === 'cancel') {
     window.history.replaceState({}, '', window.location.pathname);
-    currentComponent?.unmount();
     const container = getContainer();
     container.innerHTML = '';
     const callback = new PaymentCallback();
@@ -107,9 +120,6 @@ export function initRouter(): void {
     callback.mount(container, '', 'cancel');
     return;
   }
-
-  // Subscribe to step changes
-  store.subscribe('step', (state) => mount(state.step));
 
   // Mount initial step
   mount(store.getState().step);
